@@ -13,6 +13,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Share the AVR toolchain and the custom Kamaji V2 board definition.
+      PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,4 +36,12 @@ jobs:
 
       - name: Build firmware
         working-directory: firmware
-        run: pio run -t size
+        run: pio run -e v1 -e v2 -e v3
+
+      - name: Build MIDI firmware
+        working-directory: midi_firmware
+        run: pio run
+
+      - name: Build hardware test firmware
+        working-directory: test
+        run: pio run -e v1 -e v2 -e v3
